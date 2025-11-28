@@ -13,8 +13,12 @@ const port = process.env.PORT || 8000;
 
 app.use(
   cors({
-    origin: "http://localhost:5173", // your React frontend URL
-    credentials: true, // allow sending cookies
+    origin: [
+      "https://va-black.vercel.app", // your frontend
+      "http://localhost:5173"        // for local dev
+    ],
+    methods: "GET,POST,PUT,DELETE",
+    credentials: true,
   })
 );
 
