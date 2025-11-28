@@ -9,24 +9,25 @@ import geminiResponse from "./gemini.js";
 dotenv.config();
 
 const app = express();
-const port = process.env.PORT || 5000
+const port = process.env.PORT || 8000;
 
 app.use(
   cors({
     origin: "http://localhost:5173", // your React frontend URL
-    credentials: true               // allow sending cookies
+    credentials: true, // allow sending cookies
   })
 );
 
-app.use(express.json())
+app.use(express.json());
 app.use(cookieParser());
 
-app.use("/api/auth",authRouter);
-app.use("/api/user",userRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/user", userRouter);
+app.get("/", (req, res) => {
+  res.send("APIs WORKING");
+});
 
-
-app.listen(port,()=>{
-    connectDb();
-    console.log("server started");
-    
-})
+app.listen(port, () => {
+  connectDb();
+  console.log("server started");
+});
