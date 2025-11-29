@@ -31,7 +31,11 @@ app.get("/", (req, res) => {
   res.send("APIs WORKING");
 });
 
-app.listen(port, () => {
-  connectDb();
-  console.log("server started");
-});
+const startServer = async () => {
+  await connectDb();
+  app.listen(port, () => {
+    console.log("Server running on port " + port);
+  });
+};
+
+startServer();
