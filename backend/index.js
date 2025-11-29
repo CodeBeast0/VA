@@ -10,7 +10,7 @@ dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 8000;
-
+app.set("trust proxy", 1);
 app.use(
   cors({
     origin: [
@@ -23,6 +23,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));  // ← REQUIRED
 app.use(cookieParser());
 
 app.use("/api/auth", authRouter);
