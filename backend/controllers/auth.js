@@ -7,7 +7,7 @@ export const signUp = async (req, res) => {
     const { name, email, password } = req.body;
     const existingEmail = await User.findOne({ email });
     if (existingEmail) {
-      res.status(400).json({ message: "email already exists!" });
+      return res.status(400).json({ message: "email already exists!" });
     }
 
     if (password.length < 6) {
@@ -27,8 +27,8 @@ export const signUp = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
-      sameSite: "lax",
-      secure: false,
+      sameSite: "none",
+      secure: true,
     });
 
     return res.status(201).json(user);
@@ -42,7 +42,7 @@ export const Login = async (req, res) => {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
     if (!user) {
-      res.status(400).json({ message: "user not found!" });
+      return res.status(400).json({ message: "user not found!" });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -55,8 +55,8 @@ export const Login = async (req, res) => {
     res.cookie("token", token, {
       httpOnly: true,
       maxAge: 7 * 24 * 60 * 60 * 1000,
-      sameSite: "lax",
-      secure: false,
+      sameSite: "none",
+      secure: true,
     });
 
     return res.status(201).json(user);
@@ -69,8 +69,8 @@ export const logOut = async (req, res) => {
   try {
     res.clearCookie("token", {
       httpOnly: true,
-      sameSite: "lax",
-      secure: false,
+      sameSite: "none",
+      secure: true,
     });
     return res.status(200).json({ message: "log out successfully" });
   } catch (error) {
