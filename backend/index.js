@@ -14,11 +14,12 @@ app.set("trust proxy", 1);
 app.use(
   cors({
     origin: [
-      "https://va-black.vercel.app", // your frontend
-      "http://localhost:5173"        // for local dev
+      "https://va-black.vercel.app",
+      "http://localhost:5173"
     ],
-    methods: "GET,POST,PUT,DELETE",
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 

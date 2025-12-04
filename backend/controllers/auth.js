@@ -23,11 +23,12 @@ export const signUp = async (req, res) => {
       password: hashedPassword,
       email,
     });
-    const token = genToken(user._id);
+    const token = await genToken(user._id);
     res.cookie("token", token, {
       httpOnly: true,
-      secure: true,
-      sameSite: "none", // IMPORTANT for cross-domain
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production",
       path: "/",
     });
 
@@ -54,8 +55,8 @@ export const Login = async (req, res) => {
     const token = genToken(user._id);
     res.cookie("token", token, {
       httpOnly: true,
-      secure: true,
-      sameSite: "none", // IMPORTANT for cross-domain
+      secure: process.env.NODE_ENV === "production",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/",
     });
 
@@ -71,7 +72,7 @@ export const logOut = async (req, res) => {
       httpOnly: true,
       sameSite: "none",
       secure: true,
-      path:"/"
+      path: "/",
     });
     return res.status(200).json({ message: "log out successfully" });
   } catch (error) {
