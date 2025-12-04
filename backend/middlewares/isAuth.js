@@ -2,21 +2,23 @@ import jwt from "jsonwebtoken";
 
 const isAuth = async (req, res, next) => {
   try {
-    console.log("Cookies received:", req.cookies);
     const token = req.cookies.token;
+    console.log("cookie:", req.cookies.token);
 
     if (!token) {
-      return res.status(400).json({ message: "token not found" });
+      return res.status(500).json({
+        message: "is Auth error",
+      });
     }
 
-    const verifyToken = jwt.verify(token, process.env.JWT_Secret);
-
-    req.userId = verifyToken.id;
-
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.userId = decoded.userId; // Changed from req.user to req.userId
     next();
-  } catch (error) {
-    console.log(error);
-    return res.status(500).json({ message: "is Auth error" });
+  } catch (err) {
+    console.error("Auth error:", err);
+    return res.status(500).json({
+      message: "is Auth error",
+    });
   }
 };
 
