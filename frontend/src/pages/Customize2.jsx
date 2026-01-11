@@ -7,12 +7,12 @@ import { MdKeyboardBackspace } from "react-icons/md";
 const Customize2 = () => {
   const { userData, backendImage, selectedImage, serverUrl, setUserData } =
     useContext(userDataContext);
-    const [loading,setLoading] = useState(false)
-    const navigate = useNavigate()
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
   const [assistantName, setAssistantName] = useState(
     userData?.AssistantName || ""
   );
-  
+
   const handleUpdateAssistant = async () => {
     setLoading(true)
     try {
@@ -30,7 +30,7 @@ const Customize2 = () => {
       );
       console.log(result.data);
       setUserData(result.data);
-      navigate("/")
+      navigate("/instruction")
       setLoading(false);
     } catch (error) {
       setLoading(false);
@@ -42,11 +42,11 @@ const Customize2 = () => {
       className="w-full h-[100vh] bg-gradient-to-t from-[black] to-[#030353]
     flex justify-center items-center flex-col p-[20px] relative"
     >
-        <MdKeyboardBackspace className="absolute top-[30px] left-[30px]
+      <MdKeyboardBackspace className="absolute top-[30px] left-[30px]
         text-white w-[25px] cursor-pointer h-[25px]" onClick={
-            ()=>{
-                navigate('/customize')
-            }
+          () => {
+            navigate('/customize')
+          }
         } />
       <h1 className="text-white mb-[30px] text-[30px] text-center ">
         Enter Your <span className="text-blue-200">Assistant Name</span>
@@ -67,9 +67,9 @@ const Customize2 = () => {
         <button
           className="min-w-[150px] h-[60px] mt-[30px] text-black px-10
         font-semibold bg-white rounded-full text-[19px] cursor-pointer"
-        disabled={loading}
-        onClick={() => {
-            handleUpdateAssistant()  
+          disabled={loading}
+          onClick={() => {
+            handleUpdateAssistant()
           }}
         >
           {!loading ? "Finally Create Your Assistant" : "Loading..."}

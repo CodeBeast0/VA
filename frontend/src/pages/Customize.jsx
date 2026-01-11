@@ -65,11 +65,10 @@ const Customize = () => {
     border-2 border-[#0000ff66] rounded-2xl overflow-hidden
     hover:shadow-2xl hover:shadow-blue-950 cursor-pointer 
     hover:border-4 hover:border-white flex items-center justify-center
-    ${
-      "input" == selectedImage
-        ? "border-4 shadow-2xl shadow-blue-950 border-white"
-        : "border-none"
-    }`}
+    ${"input" == selectedImage
+              ? "border-4 shadow-2xl shadow-blue-950 border-white"
+              : "border-none"
+            }`}
           onClick={() => {
             inputImage.current.click();
             setSelectedImage("input");

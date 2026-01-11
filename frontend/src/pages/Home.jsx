@@ -18,7 +18,7 @@ const Home = () => {
   const isSpeakingRef = useRef(false);
   const [ham, setHam] = useState(false);
   const recognitionRef = useRef(null);
-  const isRecognizingRef = useRef(false);
+  const isRecognizingRef = useRef(false); // tracks if the assistant is listening
   const synth = window.speechSynthesis;
 
   const handleLogOut = async () => {
@@ -35,12 +35,14 @@ const Home = () => {
   };
 
   const startRecognition = () => {
-    try {
-      recognitionRef.current?.start();
-      setListening(true);
-    } catch (error) {
-      if (!error.message.includes("start")) {
-        console.error("Recognition error:", error);
+    if (!isSpeakingRef.current && !isRecognizingRef.current) {
+      try {
+        recognitionRef.current?.start();
+        setListening(true);
+      } catch (error) {
+        if (error.name !== "InvalidStateError") {
+          console.error("Recognition error:", error);
+        }
       }
     }
   };
@@ -57,8 +59,11 @@ const Home = () => {
     utterence.onend = () => {
       setAiText("");
       isSpeakingRef.current = false;
-      startRecognition();
+      setTimeout(() => {
+        startRecognition();
+      }, 800);
     };
+    synth.cancel();
     synth.speak(utterence);
   };
 
@@ -99,7 +104,6 @@ const Home = () => {
   useEffect(() => {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
-
     if (!SpeechRecognition) {
       console.error("SpeechRecognition is not supported in this browser.");
       return;
@@ -107,21 +111,25 @@ const Home = () => {
 
     const recognition = new SpeechRecognition();
     (recognition.continuous = true), (recognition.lang = "en-US");
+    recognition.interimResults = false;
 
     recognitionRef.current = recognition;
 
-    const safeRecognition = () => {
-      if (!isSpeakingRef.current && !isRecognizingRef.current) {
+    let isMounted = true;
+
+    const startTimeout = setTimeout(() => {
+      if (isMounted && !isSpeakingRef.current && !isRecognizingRef.current) {
         try {
           recognition.start();
           console.log("Recognition requested to start");
-        } catch (error) {
-          if (error.name !== "InvalidStateError") {
-            console.error("Start error:", error);
+        } catch (e) {
+          if (e.name !== "InvalidStateError") {
+            console.log(e);
+
           }
         }
       }
-    };
+    }, 1000);
 
     recognition.onstart = () => {
       isRecognizingRef.current = true;
@@ -131,9 +139,16 @@ const Home = () => {
     recognition.onend = () => {
       isRecognizingRef.current = false;
       setListening(false);
-      if (!isSpeakingRef.current) {
+      if (isMounted && !isSpeakingRef.current) {
         setTimeout(() => {
-          safeRecognition();
+          if (isMounted) {
+            try {
+              recognition.start();
+              console.log("Recognition started");
+            } catch (e) {
+              if (e.name !== "InvalidStateError") console.error(e);
+            }
+          }
         }, 1000);
       }
     };
@@ -142,21 +157,28 @@ const Home = () => {
       console.warn("Recognition error:", event.error);
       isRecognizingRef.current = false;
       setListening(false);
-      if (event.error !== "aborted" && !isSpeakingRef.current) {
+      if (event.error !== "aborted" && isMounted && !isSpeakingRef.current) {
         setTimeout(() => {
-          safeRecognition();
+          if (isMounted) {
+            try {
+              recognition.start();
+              console.log("Recognition started");
+            } catch (e) {
+              if (e.name !== "InvalidStateError") console.error(e);
+            }
+          }
         }, 1000);
       }
     };
 
     recognition.onresult = async (e) => {
       const transcript = e.results[e.results.length - 1][0].transcript.trim();
+      setUserText(transcript);
 
       if (
         transcript.toLowerCase().includes(userData.assistantName.toLowerCase())
       ) {
         setAiText("");
-        setUserText(transcript);
         recognition.stop();
         isRecognizingRef.current = false;
         setListening(false);
@@ -167,18 +189,21 @@ const Home = () => {
       }
     };
 
-    const fallback = setInterval(() => {
-      if (!isSpeakingRef.current && !isRecognizingRef.current) {
-        safeRecognition();
-      }
-    }, 10000);
-    safeRecognition();
-    return () => {
-      recognition.stop();
-      setListening(false);
-      isRecognizingRef.current = false;
-      clearInterval(fallback);
-    };
+    window.speechSynthesis.onvoiceschanged = () => {
+      const greeting = new SpeechSynthesisUtterance(`Hello
+          ${userData.name}, what can I help you with ?`);
+      greeting.lang = "en-US";
+      window.speechSynthesis.speak(greeting);
+
+
+      return () => {
+        isMounted = false;
+        clearTimeout(startTimeout);
+        recognition.stop();
+        setListening(false);
+        isRecognizingRef.current = false;
+      };
+    }
   }, []);
 
   return (
